@@ -13,6 +13,10 @@ Drag a window into a custom zone or use a grid to choose its position and size. 
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Vaso73)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/vaio73)
 
+<p align="center">
+  <img src="docs/images/glidezones-hero.png" alt="GlideZones illustration showing a window being dragged into a highlighted zone across two displays" width="960">
+</p>
+
 ## 🚀 Get started
 
 Download `GlideZones-Portable.zip` from the latest stable release or build the executable from source. [Build instructions](BUILD-PORTABLE.md) · [GitHub Releases](https://github.com/Vaso73/GlideZones/releases)
@@ -34,6 +38,32 @@ Run the executable from a writable folder. Click the GlideZones icon in the Wind
 - **Use the grid.** Drag a window by its title bar. Hold **Space** to choose the starting cell, release **Space**, then drag across the cells and release the mouse.
 - **Use a saved layout.** Open **Window layouts**, choose or edit a template, assign a monitor, select **Apply**, then **Save**. While dragging, press **Z** or pause briefly to open the gallery. On two monitors, hover over the destination monitor name before dropping the window into a zone.
 - **Fill a free area.** When the window picker appears, select a thumbnail. Press **Esc** to dismiss the picker.
+
+## 🖼️ Screenshots
+
+### Layout gallery while dragging
+
+<p align="center">
+  <img src="docs/screenshots/layout-gallery.png" alt="GlideZones layout gallery during a drag, with the selected zone highlighted on the desktop" width="960">
+</p>
+
+Pause during a drag to open the gallery near the pointer. Hover over a zone in a layout to preview where the window will land.
+
+### Window picker
+
+<p align="center">
+  <img src="docs/screenshots/window-picker.png" alt="GlideZones window picker showing thumbnails of open windows beside a window already placed in the left zone" width="960">
+</p>
+
+After placing a window, select a thumbnail to fill the free zone or press **Esc** to dismiss the picker.
+
+### Grid settings
+
+<p align="center">
+  <img src="docs/screenshots/grid-settings.png" alt="GlideZones grid settings in Slovak, showing 12 columns, 8 rows, and a per-monitor grid option" width="760">
+</p>
+
+*Grid settings. Set the number of rows and columns, adjust the gap between windows, or configure a separate grid for a monitor.*
 
 ## ⚙️ Settings and updates
 
