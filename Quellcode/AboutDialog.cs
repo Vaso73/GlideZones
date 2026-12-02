@@ -43,7 +43,10 @@ namespace WindowGrid
             }
         }
 
-        private const string ReleasesPage = "https://github.com/Vaso73/GlideZones/releases";
+        internal static void CloseOpen()
+        {
+            if (_open != null) _open.Close();
+        }
 
         internal AboutDialog(Form owner)
         {
@@ -118,9 +121,11 @@ namespace WindowGrid
                 { Ui.Get(TextId.Updates), "" }
             };
             int rowCount = rows.GetLength(0);
+            Updater updater = Demo.Active ? null : Updater.Current;
             InfoCard card = new InfoCard(k, _card, _border, _back);
             card.Location = new Point(S(24), y);
             card.Size = new Size(W - S(48), S(18) * 2 + rowCount * S(26) + S(10));
+            if (updater != null) card.Height += S(52);
             ToolTip tip = new ModernToolTip();
             for (int i = 0; i < rowCount; i++)
             {
@@ -136,9 +141,46 @@ namespace WindowGrid
                 if (i == rowCount - 1)
                 {
                     DialogButton releases = new DialogButton(Ui.Get(TextId.ReleasePage), MenuHelper.Link, false, k, this, 30);
-                    releases.Location = new Point(S(24) + S(118), ry - S(2));
-                    releases.Click += delegate { OpenTarget(ReleasesPage); };
+                    int valueX = S(24) + S(118);
+                    releases.Location = new Point(valueX, ry - S(2));
+                    releases.Click += delegate { OpenTarget(Updater.ReleasesPage); };
                     card.Controls.Add(releases);
+                    if (updater != null)
+                    {
+                        var status = new Label
+                        {
+                            ForeColor = _text,
+                            BackColor = _card,
+                            AutoEllipsis = true,
+                            UseMnemonic = false,
+                            TextAlign = ContentAlignment.MiddleLeft,
+                            Bounds = new Rectangle(valueX, ry + S(34), S(176), S(44))
+                        };
+                        var action = new DialogButton(Ui.Get(TextId.UpdateCheckNow), '\0', false, k, this, 30)
+                        {
+                            Bounds = new Rectangle(valueX + S(184), ry + S(41), card.Width - S(24) - valueX - S(184), S(30))
+                        };
+                        Action refresh = delegate
+                        {
+                            status.Text = updater.Status;
+                            tip.SetToolTip(status, status.Text);
+                            status.AccessibleName = status.Text;
+                            action.Text = Ui.Get(updater.Available == null ? TextId.UpdateCheckNow : TextId.UpdateInstall);
+                            action.Enabled = !updater.Busy;
+                            action.Invalidate();
+                        };
+                        action.Click += delegate
+                        {
+                            if (updater.Available == null) updater.Check();
+                            else updater.Install(this);
+                        };
+                        card.Controls.Add(status);
+                        card.Controls.Add(action);
+                        updater.Changed += refresh;
+                        Disposed += delegate { updater.Changed -= refresh; tip.Dispose(); };
+                        refresh();
+                    }
+                    else Disposed += delegate { tip.Dispose(); };
                     continue;
                 }
 

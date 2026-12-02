@@ -33,6 +33,8 @@ namespace WindowGrid
         private readonly RegisteredWaitHandle _showWait;
         private readonly Control _invoker;
         private SettingsForm _form;
+        private System.Windows.Forms.Timer _updateTimer;
+        private bool _showUpdateOnBalloonClick;
         /// <summary>Nur für die Screenshots: Menü mit Beispieldaten, ohne Tray-Symbol und ohne Hooks.</summary>
         private TrayContext(Settings settings, Icon appIcon)
         {
@@ -48,7 +50,7 @@ namespace WindowGrid
             return new TrayContext(settings, appIcon)._menu;
         }
 
-        public TrayContext()
+        public TrayContext(string updateAttempt)
         {
             _invoker = new Control();
             IntPtr h = _invoker.Handle;
@@ -108,6 +110,32 @@ namespace WindowGrid
                     ToolTipIcon.Info);
             }
             WarnIfOldVersionRunning();
+            bool rolledBack = PortableUpdate.Complete(updateAttempt);
+            if (AppInfo.IsPortable && !AppInfo.IsPreview)
+            {
+                Updater.Current = new Updater(_invoker, HasUnsavedSettings, ExitApp);
+                _tray.BalloonTipClicked += delegate
+                {
+                    if (_showUpdateOnBalloonClick) ShowAbout();
+                };
+                _updateTimer = new System.Windows.Forms.Timer { Interval = rolledBack ? 1000 : 8000 };
+                _updateTimer.Tick += delegate
+                {
+                    _updateTimer.Stop();
+                    if (rolledBack)
+                    {
+                        _tray.ShowBalloonTip(7000, AppInfo.Name, Ui.Get(TextId.UpdateRolledBack), ToolTipIcon.Warning);
+                        return;
+                    }
+                    Updater.Current.Check(delegate (ReleaseInfo release)
+                    {
+                        _showUpdateOnBalloonClick = true;
+                        _tray.ShowBalloonTip(8000, AppInfo.Name,
+                            Ui.Get(TextId.UpdateStartupOffer, release.Version), ToolTipIcon.Info);
+                    });
+                };
+                _updateTimer.Start();
+            }
         }
 
         /// <summary>
@@ -340,10 +368,7 @@ namespace WindowGrid
                 }));
             _menu.Items.Add(new ToolStripSeparator());
 
-            _menu.Items.Add(Item(Ui.Get(TextId.About), MenuHelper.Info, delegate
-            {
-                AboutDialog.ShowFor(_form != null && !_form.IsDisposed && _form.Visible ? _form : null);
-            }));
+            _menu.Items.Add(Item(Ui.Get(TextId.About), MenuHelper.Info, ShowAbout));
             _menu.Items.Add(Item(Ui.Get(TextId.Exit), MenuHelper.Power, ExitApp));
             // Unsichtbare Leerzeile: mehr Luft unter "Beenden" (der Innenabstand unten wird von Windows ignoriert)
             _menu.Items.Add(new MenuSpacer((int)(6 * _menuScale)));
@@ -469,8 +494,20 @@ namespace WindowGrid
             }
         }
 
+        private bool HasUnsavedSettings()
+        {
+            return _form != null && !_form.IsDisposed && _form.HasChanges();
+        }
+
+        private void ShowAbout()
+        {
+            _showUpdateOnBalloonClick = false;
+            AboutDialog.ShowFor(_form != null && !_form.IsDisposed && _form.Visible ? _form : null);
+        }
+
         private void ExitApp()
         {
+            AboutDialog.CloseOpen();
             if (_form != null && !_form.IsDisposed) _form.CloseWithoutAsking();
             _tray.Visible = false;
             _showWait.Unregister(null);
@@ -482,6 +519,8 @@ namespace WindowGrid
         {
             if (disposing)
             {
+                if (_updateTimer != null) _updateTimer.Dispose();
+                Updater.Current = null;
                 _tray.Dispose();
                 _menu.Dispose();
                 _showEvent.Dispose();

@@ -25,7 +25,9 @@ namespace WindowGrid
             }
 
             Ui.Language = Ui.ResolveLanguage(UiLanguage.Auto);
-            bool restart = Array.Exists(args, a =>
+            int finishUpdate = Array.FindIndex(args, a => string.Equals(a, "--finish-update", StringComparison.Ordinal));
+            string updateAttempt = finishUpdate >= 0 && finishUpdate + 1 < args.Length ? args[finishUpdate + 1] : null;
+            bool restart = updateAttempt != null || Array.Exists(args, a =>
                 string.Equals(a, "/neustart", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(a, "--nach-update", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(a, "--aktualisieren", StringComparison.OrdinalIgnoreCase));
@@ -68,7 +70,7 @@ namespace WindowGrid
                     MessageBox.Show(Ui.Get(TextId.UnexpectedError) + e.Exception.Message, AppInfo.Name,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 };
-                Application.Run(new TrayContext());
+                using (var context = new TrayContext(updateAttempt)) Application.Run(context);
                 GC.KeepAlive(mutex);
             }
             return 0;

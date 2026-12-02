@@ -56,7 +56,7 @@ dotnet "$sdk_directory/$sdk_version/Roslyn/bincore/csc.dll" \
     /nologo /noconfig /nostdlib+ /langversion:5 /target:winexe /optimize+ /deterministic+ /codepage:65001 /warnaserror+ \
     "/out:$scratch/GlideZones-Portable.exe" /win32manifest:Quellcode/app.manifest /win32icon:Resources/GlideZones.ico \
     /resource:Resources/GlideZones.ico,GlideZones.ico \
-    "/r:$refs/mscorlib.dll,$refs/System.dll,$refs/System.Core.dll,$refs/System.Drawing.dll,$refs/System.Windows.Forms.dll,$refs/System.Security.dll" \
+    "/r:$refs/mscorlib.dll,$refs/System.dll,$refs/System.Core.dll,$refs/System.Drawing.dll,$refs/System.Windows.Forms.dll,$refs/System.Security.dll,$refs/System.IO.Compression.dll,$refs/System.Web.Extensions.dll" \
     "/define:$defines" \
     "${sources[@]}" "$scratch/PortableVersionInfo.cs"
 cp -- "$scratch/GlideZones-Portable.exe" "$output/GlideZones-Portable.exe"

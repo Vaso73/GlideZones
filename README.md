@@ -15,7 +15,7 @@ Drag a window into a custom zone or use a grid to choose its position and size. 
 
 ## 🚀 Get started
 
-Build `GlideZones-Portable.exe` from source or download `GlideZones-Portable.zip` when a release is available. [Build instructions](BUILD-PORTABLE.md) · [GitHub Releases](https://github.com/Vaso73/GlideZones/releases)
+Download `GlideZones-Portable.zip` from the latest stable release or build the executable from source. [Build instructions](BUILD-PORTABLE.md) · [GitHub Releases](https://github.com/Vaso73/GlideZones/releases)
 
 Run the executable from a writable folder. Click the GlideZones icon in the Windows notification area to open Settings.
 
@@ -39,7 +39,7 @@ Run the executable from a writable folder. Click the GlideZones icon in the Wind
 
 GlideZones stores settings in the `GlideZones-Portable` folder next to the executable. Under **General**, you can exclude apps, select the interface language, or enable **Start with Windows**. The language can follow the Windows display language or be set to English, German, or Slovak.
 
-Open **About → Release page** to find new versions on GitHub. To update, close GlideZones and replace the executable. Keep the adjacent `GlideZones-Portable` folder to preserve your settings. The in-app guide is available under **About**.
+GlideZones checks for a stable update shortly after startup and offers to install it. You can also select **About → Check now**. Updates are free and available without an account. If you prefer a manual update, close GlideZones and replace the executable with the one from the release. Keep the adjacent `GlideZones-Portable` folder to preserve your settings. Open **About → Guide** for the in-app help.
 
 ## 📜 Origin and license
 
