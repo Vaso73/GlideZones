@@ -192,9 +192,26 @@ try {
     $message = $_.Exception.Message
     try {
         if ($replaced -and !$acknowledged) {
-            if ($child -and !$child.HasExited) { $child.Kill(); if (!$child.WaitForExit(5000)) { throw 'Updated process is still running.' } }
+            if ($child) {
+                if (!$child.HasExited) { $child.Kill() }
+                if (!$child.WaitForExit(5000)) { throw 'Updated process is still running.' }
+                $child.Dispose()
+            }
             if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $oldHash) { throw 'Backup checksum mismatch.' }
-            [IO.File]::Replace($backup, $target, (Join-Path $work 'failed.exe'))
+            $failed = Join-Path $work 'failed.exe'
+            $retryUntil = [DateTime]::UtcNow.AddSeconds(12)
+            while ($true) {
+                try {
+                    # Restoring the verified executable also works when Windows cannot merge optional file metadata.
+                    [IO.File]::Replace($backup, $target, $failed, $true)
+                    break
+                } catch {
+                    $cause = $_.Exception.InnerException
+                    if ([DateTime]::UtcNow -ge $retryUntil -or
+                        ($cause -isnot [IO.IOException] -and $cause -isnot [UnauthorizedAccessException])) { throw }
+                    Start-Sleep -Milliseconds 250
+                }
+            }
             [IO.File]::WriteAllText((Join-Path $work 'rolled-back'), '')
             Start-Process -FilePath $target -WorkingDirectory $directory -ArgumentList ('--finish-update ' + $id)
         } elseif (!$replaced -and $previousExited -and (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $oldHash) {
