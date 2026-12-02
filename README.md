@@ -1,0 +1,53 @@
+# GlideZones
+
+GlideZones is a free, open-source, portable app for arranging windows on Windows 10 and 11. Donations through GitHub Sponsors and Ko-fi are optional.
+
+Drag a window into a custom zone or use a grid to choose its position and size. Save layouts for reuse and assign a default layout to each monitor.
+
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white)
+![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![Portable, no installer](https://img.shields.io/badge/Portable-no%20installer-7647C7?style=flat-square)
+![Languages: English, German and Slovak](https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20SK-7C480D?style=flat-square)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-24654D?style=flat-square)](LICENSE)
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Vaso73)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/vaio73)
+
+## 🚀 Get started
+
+Build `GlideZones-Portable.exe` from source or download `GlideZones-Portable.zip` when a release is available. [Build instructions](BUILD-PORTABLE.md) · [GitHub Releases](https://github.com/Vaso73/GlideZones/releases)
+
+Run the executable from a writable folder. Click the GlideZones icon in the Windows notification area to open Settings.
+
+## ✨ Features
+
+| Feature | What you can do |
+| --- | --- |
+| ▦ **Free grid** | Select the cells a window should fill. Set grid density and spacing per monitor. |
+| 🗂 **Saved layouts** | Start with a template, split or merge zones, and assign a default layout to a monitor. In a two-monitor setup, preview the target zone on either display. |
+| 🪟 **Window picker** | Select a thumbnail of another open window to fill an available zone or the remaining rectangle beside a grid placement. |
+| ↶ **Undo** | Restore the previous position and size with **Undo last window move** in the tray menu. |
+| ⊞ **Windows Snap** | Keep the built-in Windows Snap feature enabled. When Windows snaps a window, that placement takes precedence. |
+
+## ⌨️ Quick start
+
+- **Use the grid.** Drag a window by its title bar. Hold **Space** to choose the starting cell, release **Space**, then drag across the cells and release the mouse.
+- **Use a saved layout.** Open **Window layouts**, choose or edit a template, assign a monitor, select **Apply**, then **Save**. While dragging, press **Z** or pause briefly to open the gallery. On two monitors, hover over the destination monitor name before dropping the window into a zone.
+- **Fill a free area.** When the window picker appears, select a thumbnail. Press **Esc** to dismiss the picker.
+
+## ⚙️ Settings and updates
+
+GlideZones stores settings in the `GlideZones-Portable` folder next to the executable. Under **General**, you can exclude apps, select the interface language, or enable **Start with Windows**. The language can follow the Windows display language or be set to English, German, or Slovak.
+
+Open **About → Release page** to find new versions on GitHub. To update, close GlideZones and replace the executable. Keep the adjacent `GlideZones-Portable` folder to preserve your settings. The in-app guide is available under **About**.
+
+## 📜 Origin and license
+
+GlideZones is a modified version of WindowGrid, originally © 2026 Günther Schoder. The GlideZones fork was prepared on 2 December 2026 and is available under GPL-3.0-or-later. [Original WindowGrid project](https://github.com/WestMc002/WindowGrid) · [License](LICENSE) · [Build instructions](BUILD-PORTABLE.md)
+
+## ❤️ Support
+
+If GlideZones helps you organize your windows, you can support its development through GitHub Sponsors or Ko-fi.
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Vaso73)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/vaio73)

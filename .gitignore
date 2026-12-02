@@ -1,0 +1,32 @@
+# Lokale Sicherungen und Build-Ergebnisse
+Backup/
+Bin/
+*.exe
+*.neu.exe
+Erstellen.log
+Quellcode/VersionInfo.cs
+Screenshots/Fehler.txt
+
+# Eigene Entwürfe
+Design/
+
+# Laufzeitdaten (persönliche Einstellungen)
+*.ini
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Schluesseldateien (nie hochladen)
+*.key
+*.pfx
+*.snk
+
+# Arbeitsanweisungen für Claude (private Pfade, nie hochladen)
+CLAUDE.md
+# Local configuration and project notes
+.env
+.env.*
+*.pem
+AGENTS.md
+CURRENT_STATE.md
