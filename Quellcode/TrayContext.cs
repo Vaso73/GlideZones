@@ -69,7 +69,7 @@ namespace WindowGrid
                 Autostart.UpdateMovedPath(); // Programmordner verschoben: Autostart auf den neuen Pfad umstellen
                 if (!AppInfo.IsPortable && !Demo.Active && !_settings.KeepOldTask) CheckOldTask();
             }
-            _engine.ElevatedWindowDragged += OnElevatedWindowDragged;
+            _engine.ElevatedPlacementRequested += OnElevatedPlacementRequested;
 
             _menu = new ContextMenuStrip();
             BuildMenu();
@@ -158,16 +158,11 @@ namespace WindowGrid
             });
         }
 
-        // Rückfrage "mit Adminrechten neu starten": bei jedem Ziehen eines Admin-Fensters, aber nie zwei zugleich
         private bool _adminAskOpen; // Rückfrage läuft oder wartet auf das Loslassen
         private string _adminWindow;
 
-        /// <summary>
-        /// Ein Fenster eines Programms mit Administratorrechten wurde gezogen: nach dem Loslassen fragen, ob WindowGrid
-        /// mit Administratorrechten neu starten soll (gilt bis zum nächsten Beenden). Kommt bei jedem Ziehen wieder;
-        /// außerdem jederzeit möglich über das Tray-Menü „Mit Administratorrechten neu starten“.
-        /// </summary>
-        private void OnElevatedWindowDragged(string name)
+        /// <summary>Nach einer Platzierungsanforderung fragen, sobald das Fenster losgelassen wurde.</summary>
+        private void OnElevatedPlacementRequested(string name)
         {
             if (_adminAskOpen) return;
             _adminAskOpen = true;
@@ -179,7 +174,7 @@ namespace WindowGrid
                 if (_engine.Dragging || (Control.MouseButtons & MouseButtons.Left) != 0) return; // erst nach dem Loslassen
                 wait.Stop();
                 wait.Dispose();
-                try { AskRestartAsAdmin(); }
+                try { if (_settings.AskElevated && !_settings.Paused) AskRestartAsAdmin(); }
                 finally { _adminAskOpen = false; }
             };
             wait.Start();

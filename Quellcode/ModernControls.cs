@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 using System.Windows.Forms;
 
 namespace WindowGrid
@@ -236,10 +237,11 @@ namespace WindowGrid
         }
     }
 
-    /// <summary>Zahleneingabe mit − und + (Mausrad und Pfeiltasten funktionieren auch).</summary>
+    /// <summary>Zahleneingabe mit Tastatur, Schaltflächen und Mausrad.</summary>
     internal sealed class Stepper : ModernControl
     {
         private int _value;
+        private string _typed;
         private int _min;
         private int _max = 100;
         private int _hoverPart; // -1 minus, 0 mitte, 1 plus
@@ -270,10 +272,12 @@ namespace WindowGrid
             set
             {
                 int v = Math.Max(_min, Math.Min(_max, value));
-                if (v == _value) return;
+                bool changed = v != _value;
+                if (!changed && _typed == null) return;
+                _typed = null;
                 _value = v;
                 Invalidate();
-                if (ValueChanged != null) ValueChanged(this, EventArgs.Empty);
+                if (changed && ValueChanged != null) ValueChanged(this, EventArgs.Empty);
             }
         }
 
@@ -289,7 +293,7 @@ namespace WindowGrid
         {
             int p = PartAt(e.X);
             if (p != _hoverPart) { _hoverPart = p; Invalidate(); }
-            Cursor = p == 0 ? Cursors.Default : Cursors.Hand;
+            Cursor = p == 0 ? Cursors.IBeam : Cursors.Hand;
             base.OnMouseMove(e);
         }
 
@@ -308,6 +312,7 @@ namespace WindowGrid
                 int p = PartAt(e.X);
                 if (p != 0)
                 {
+                    FinishTyping(true);
                     _repeatDir = p;
                     Value += p;
                     _repeat.Interval = 400;
@@ -325,6 +330,7 @@ namespace WindowGrid
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
+            FinishTyping(true);
             Value += e.Delta > 0 ? 1 : -1;
             base.OnMouseWheel(e);
         }
@@ -335,12 +341,77 @@ namespace WindowGrid
             return base.IsInputKey(keyData);
         }
 
+        private void FinishTyping(bool accept)
+        {
+            if (_typed == null) return;
+            int value;
+            if (accept && int.TryParse(_typed, NumberStyles.None, CultureInfo.InvariantCulture, out value))
+                Value = value;
+            else
+            {
+                _typed = null;
+                Invalidate();
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Back)
+            {
+                string typed = _typed ?? _value.ToString(CultureInfo.InvariantCulture);
+                _typed = typed.Length > 0 ? typed.Substring(0, typed.Length - 1) : "";
+                Invalidate();
+                return true;
+            }
+            // Solange die Zahl bearbeitet wird, gilt Enter/Esc nur für dieses Feld.
+            if (_typed != null && (keyData == Keys.Enter || keyData == Keys.Escape))
+            {
+                FinishTyping(keyData == Keys.Enter);
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            if (e.KeyChar >= '0' && e.KeyChar <= '9')
+            {
+                string typed = _typed ?? "";
+                if (typed.Length < _max.ToString(CultureInfo.InvariantCulture).Length)
+                {
+                    _typed = typed + e.KeyChar;
+                    Invalidate();
+                }
+                e.Handled = true;
+            }
+            base.OnKeyPress(e);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            FinishTyping(true);
+            base.OnLostFocus(e);
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Right) { Value++; e.Handled = true; }
-            else if (e.KeyCode == Keys.Down || e.KeyCode == Keys.Left) { Value--; e.Handled = true; }
-            else if (e.KeyCode == Keys.PageUp) { Value += 10; e.Handled = true; }
-            else if (e.KeyCode == Keys.PageDown) { Value -= 10; e.Handled = true; }
+            int step;
+            switch (e.KeyCode)
+            {
+                case Keys.Up:
+                case Keys.Right: step = 1; break;
+                case Keys.Down:
+                case Keys.Left: step = -1; break;
+                case Keys.PageUp: step = 10; break;
+                case Keys.PageDown: step = -10; break;
+                default: step = 0; break;
+            }
+            if (step != 0)
+            {
+                FinishTyping(true);
+                Value += step;
+                e.Handled = true;
+            }
             base.OnKeyDown(e);
         }
 
@@ -362,7 +433,7 @@ namespace WindowGrid
             DrawButton(g, new RectangleF(3f * sc, 3f * sc, btn - 6f * sc, Height - 6f * sc), false, _hoverPart == -1 && Hover, _value <= _min, p, sc);
             DrawButton(g, new RectangleF(Width - btn + 3f * sc, 3f * sc, btn - 6f * sc, Height - 6f * sc), true, _hoverPart == 1 && Hover, _value >= _max, p, sc);
 
-            string text = _value.ToString() + (string.IsNullOrEmpty(Suffix) ? "" : " " + Suffix);
+            string text = _typed != null ? _typed + "|" : _value.ToString() + (string.IsNullOrEmpty(Suffix) ? "" : " " + Suffix);
             using (Font f = Theme.UiFont(14f * sc, FontStyle.Bold))
             using (SolidBrush b = new SolidBrush(p.Text))
             using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })

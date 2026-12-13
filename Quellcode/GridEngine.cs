@@ -39,6 +39,9 @@ namespace WindowGrid
         /// <summary>Gerade wird ein Fenster gezogen (dann kein automatisches Update).</summary>
         public bool Dragging { get { return _dragging; } }
         private IntPtr _dragHwnd = IntPtr.Zero;
+        private string _elevatedDragName; // null = Fenster ist nicht als erhöht erkannt
+        private bool _elevationRequested;
+        private int _dragGeneration;
         private Mode _mode = Mode.None;
         private GridGeometry _geo;
         private int _anchorC, _anchorR;
@@ -128,10 +131,9 @@ namespace WindowGrid
         // ------------------------------------------------------------------ Ausnahmen
 
         /// <summary>
-        /// Ein Fenster eines Programms mit Administratorrechten wird gezogen, WindowGrid selbst läuft ohne
-        /// (Argument: Programmname). Windows lässt WindowGrid solche Fenster dann nicht anordnen.
+        /// Raster oder Layout wurde für ein Fenster angefordert, das höhere Rechte benötigt (Argument: Programmname).
         /// </summary>
-        public event Action<string> ElevatedWindowDragged;
+        public event Action<string> ElevatedPlacementRequested;
 
         /// <summary>
         /// Läuft das Programm des Fensters nachweislich mit Administratorrechten (Token-Elevation)? Lässt sich das
@@ -339,13 +341,14 @@ namespace WindowGrid
             _layoutWindows.Remove(root);
             if (_dragging) ClearWindowDrag();
             if (_settings.Paused || IsExcluded(root)) return;
+            _dragGeneration++;
             _dragHwnd = root;
             _dragMoveStart = _observedWindow == root && _observedMoveStart != null ? _observedMoveStart : CaptureWindowMoveStart(root);
             _releasePoint = null;
-            if (ElevatedWindowDragged != null && !Demo.Active && !Autostart.IsElevated)
+            if (!Demo.Active && !Autostart.IsElevated)
             {
                 string name;
-                try { if (IsElevatedWindow(root, out name)) ElevatedWindowDragged(name); }
+                try { if (IsElevatedWindow(root, out name)) _elevatedDragName = name; }
                 catch { }
             }
             _dragging = true;
@@ -378,6 +381,8 @@ namespace WindowGrid
         {
             _dragging = _observedDrag = _mouseLayoutDrag = false;
             _dragHwnd = IntPtr.Zero;
+            _elevatedDragName = null;
+            _elevationRequested = false;
             _dragMoveStart = null;
             _releasePoint = null;
             ExitGridMode();
@@ -701,7 +706,7 @@ namespace WindowGrid
         private bool HandleTriggerKey(ref bool held, Mode mode, bool down, bool up, uint vk)
         {
             if (down && held) return true; // automatische Wiederholung
-            if (down && _dragging && !WasAlreadyDown(vk))
+            if (down && _dragging && (_elevatedDragName == null || _settings.AskElevated) && !WasAlreadyDown(vk))
             {
                 held = true;
                 QueueTrigger(mode, CursorPosition());
@@ -749,7 +754,11 @@ namespace WindowGrid
 
         private void QueueTrigger(Mode mode, Point pt)
         {
-            _overlay.BeginInvoke((MethodInvoker)delegate { Trigger(mode, pt); });
+            int drag = _dragGeneration;
+            _overlay.BeginInvoke((MethodInvoker)delegate
+            {
+                if (drag == _dragGeneration) Trigger(mode, pt);
+            });
         }
 
         private void QueueUpdate(Point pt)
@@ -775,6 +784,16 @@ namespace WindowGrid
         private void Trigger(Mode mode, Point pt, bool mouseGallery = false)
         {
             if (!_dragging) return;
+            if (_elevatedDragName != null)
+            {
+                var requested = ElevatedPlacementRequested;
+                if (!mouseGallery && !_elevationRequested && _settings.AskElevated && requested != null)
+                {
+                    _elevationRequested = true;
+                    try { requested(_elevatedDragName); } catch { }
+                }
+                return;
+            }
             if (!mouseGallery) _mouseLayoutDrag = false;
             _layoutGalleryAnchor = mouseGallery && _settings.Layout.MouseGalleryNearCursor ? _layoutMouseTarget : Rectangle.Empty;
             _waitingForGalleryPointerMove = !_layoutGalleryAnchor.IsEmpty;

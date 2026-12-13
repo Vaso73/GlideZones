@@ -236,6 +236,8 @@ namespace WindowGrid
         Pause,
         TrayAutostartFailed,
         RestartAsAdmin,
+        AskElevated,
+        AskElevatedHint,
         TrayPaused,
         OldVersionRunning,
         CloseOldVersion,
@@ -641,6 +643,11 @@ namespace WindowGrid
             { TextId.Pause, new Translation("Pausieren", "Pause", "Pozastaviť") },
             { TextId.TrayAutostartFailed, new Translation("Der Autostart konnte nicht geändert werden.", "Could not change startup settings.", "Automatické spúšťanie sa nepodarilo zmeniť.") },
             { TextId.RestartAsAdmin, new Translation("Mit Administratorrechten neu starten", "Restart as administrator", "Znova spustiť ako správca") },
+            { TextId.AskElevated, new Translation("Neustart als Administrator anbieten", "Offer restart as administrator", "Ponúknuť spustenie ako správca") },
+            { TextId.AskElevatedHint, new Translation(
+                "Fragt beim Aufruf von Raster oder Layout per Taste für ein Admin-Fenster.",
+                "Ask when you use a grid or layout key on a window running as administrator.",
+                "Opýta sa pri použití klávesu mriežky alebo rozloženia na okne správcu.") },
             { TextId.TrayPaused, new Translation("GlideZones (pausiert)", "GlideZones (paused)", "GlideZones (pozastavený)") },
             { TextId.OldVersionRunning, new Translation("Alte GlideZones-Version läuft noch", "An older version of GlideZones is running", "Staršia verzia GlideZones je stále spustená") },
             { TextId.CloseOldVersion, new Translation(

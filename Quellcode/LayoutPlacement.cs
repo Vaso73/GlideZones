@@ -69,7 +69,7 @@ namespace WindowGrid
 
         private bool CanUseMouseGallery
         {
-            get { return !_settings.Paused && _settings.Layout.OpenGalleryWithMouse && _settings.Layout.Layouts.Count > 0; }
+            get { return _elevatedDragName == null && !_settings.Paused && _settings.Layout.OpenGalleryWithMouse && _settings.Layout.Layouts.Count > 0; }
         }
 
         private static bool LeftMouseDown()

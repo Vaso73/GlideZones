@@ -73,6 +73,7 @@ namespace WindowGrid
         public bool MoveEnabled = true;
         public int MoveKey = 0x11;     // Strg (links oder rechts)
         public bool CenterEnabled = true;
+        public bool AskElevated = true;
         public int CenterKey = 0x43;   // C
         public bool KeepOldTask = false;   // alte Aufgabe "WindowGrid" in der Aufgabenplanung behalten (nicht mehr fragen)
         public int SnapBarOriginal = -1;          // historischer INI-Wert für die Kompatibilität
@@ -110,6 +111,7 @@ namespace WindowGrid
             ResizeEnabled = o.ResizeEnabled; ResizeKey = o.ResizeKey;
             MoveEnabled = o.MoveEnabled; MoveKey = o.MoveKey;
             CenterEnabled = o.CenterEnabled; CenterKey = o.CenterKey;
+            AskElevated = o.AskElevated;
             KeepOldTask = o.KeepOldTask;
             SnapBarOriginal = o.SnapBarOriginal;
             Zones = new QuickZone[o.Zones.Length];
@@ -302,6 +304,7 @@ namespace WindowGrid
             { "MoveKey", "TasteVerschieben" },
             { "CenterEnabled", "ZentrierenAktiv" },
             { "CenterKey", "TasteZentrieren" },
+            { "AskElevated", "AdminRueckfrage" },
             { "KeepOldTask", "AlteAufgabeBehalten" },
             { "OriginalSnapLayouts", "AndocklayoutsVorher" },
             { "LastSelection", "LetzteAuswahl" },
@@ -366,6 +369,7 @@ namespace WindowGrid
             s.MoveKey = GetInt(values, "MoveKey", s.MoveKey, 7, 254);
             s.CenterEnabled = GetBool(values, "CenterEnabled", s.CenterEnabled);
             s.CenterKey = GetInt(values, "CenterKey", s.CenterKey, 7, 254);
+            s.AskElevated = GetBool(values, "AskElevated", s.AskElevated);
             s.KeepOldTask = GetBool(values, "KeepOldTask", s.KeepOldTask);
             s.SnapBarOriginal = GetInt(values, "OriginalSnapLayouts", s.SnapBarOriginal, -1, 1);
             for (int i = 0; i < s.Zones.Length; i++)
@@ -467,7 +471,7 @@ namespace WindowGrid
         /// <summary>Einstellungen in eine andere Datei schreiben (Export).</summary>
         public void SaveTo(string path)
         {
-            File.WriteAllText(path, ToIni(), new UTF8Encoding(false));
+            SafeIo.WriteText(path, ToIni());
         }
 
         /// <summary>Inhalt der WindowGrid.ini.</summary>
@@ -487,6 +491,7 @@ namespace WindowGrid
             sb.AppendLine("MoveKey=" + MoveKey);
             sb.AppendLine("CenterEnabled=" + B(CenterEnabled));
             sb.AppendLine("CenterKey=" + CenterKey);
+            sb.AppendLine("AskElevated=" + B(AskElevated));
             sb.AppendLine("[Appearance]");
             sb.AppendLine("Dim=" + Dim);
             sb.AppendLine("UseSystemAccent=" + B(UseSystemAccent));

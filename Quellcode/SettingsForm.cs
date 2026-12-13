@@ -36,7 +36,7 @@ namespace WindowGrid
 
         private Stepper _cols, _rows, _gap;
         private GridPreview _preview;
-        private ToggleSwitch _resizeOn, _moveOn, _centerOn, _zoneKeys;
+        private ToggleSwitch _resizeOn, _moveOn, _centerOn, _zoneKeys, _askElevated;
         private bool _discard; // "Abbrechen"/Esc: ohne Rückfrage schließen
         private HotkeyBox _resizeKey, _moveKey, _centerKey;
         private Label _keyHint;
@@ -184,7 +184,7 @@ namespace WindowGrid
             monitors.Controls.Add(monitorsSub);
             _monitors = new MonitorsEditor(monitors, _sc);
             // ================= Seite 2: Bedienung =================
-            Card input = MakeCard(_pages[1], Ui.Get(TextId.Controls), new Rectangle(cardX, 0, cardW, S(254)));
+            Card input = MakeCard(_pages[1], Ui.Get(TextId.Controls), new Rectangle(cardX, 0, cardW, S(322)));
             Label hint = MakeLabel(Ui.Get(TextId.DragHint), 12.5f, false, true);
             hint.Location = new Point(S(18), S(44));
             input.Controls.Add(hint);
@@ -203,6 +203,12 @@ namespace WindowGrid
             _keyHint = MakeLabel(KeyHintText, 12.5f, false, true);
             _keyHint.Location = new Point(S(18), S(212));
             input.Controls.Add(_keyHint);
+            _askElevated = MakeToggle();
+            _askElevated.AccessibleName = Ui.Get(TextId.AskElevated);
+            AddRow(input, Ui.Get(TextId.AskElevated), _askElevated, S(250));
+            Label askElevatedHint = MakeLabel(Ui.Get(TextId.AskElevatedHint), 12.5f, false, true);
+            askElevatedHint.Location = new Point(S(18), S(284));
+            input.Controls.Add(askElevatedHint);
 
             BuildLayoutPage(_pages[WindowLayoutsPage], cardX, cardW);
 
@@ -782,6 +788,7 @@ namespace WindowGrid
             _moveKey.Key = _edit.MoveKey;
             _moveKey.Enabled = _edit.MoveEnabled;
             _centerOn.Checked = _edit.CenterEnabled;
+            _askElevated.Checked = _edit.AskElevated;
             _centerKey.Key = _edit.CenterKey;
             _centerKey.Enabled = _edit.CenterEnabled;
             _zoneKeys.Checked = _edit.ZoneHotkeys;
@@ -813,6 +820,7 @@ namespace WindowGrid
             _edit.MoveEnabled = _moveOn.Checked;
             _edit.MoveKey = _moveKey.Key;
             _edit.CenterEnabled = _centerOn.Checked;
+            _edit.AskElevated = _askElevated.Checked;
             _edit.CenterKey = _centerKey.Key;
             _edit.ZoneHotkeys = _zoneKeys.Checked;
             _edit.Dim = _dim.Value;
